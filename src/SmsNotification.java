@@ -1,5 +1,10 @@
 public class SmsNotification implements NotificationService {
 
+    public static boolean isValidRecipient(String recipient) {
+        return recipient != null
+                && (recipient.matches("\\+7\\d{10}") || recipient.matches("8\\d{10}"));
+    }
+
     @Override
     public void sendNotification(String message, String recipient) {
         if (recipient == null) {
@@ -8,11 +13,7 @@ public class SmsNotification implements NotificationService {
             return;
         }
 
-        boolean validNumber =
-                (recipient.startsWith("+7") && recipient.matches("\\+7\\d{10}"))
-                        || (recipient.startsWith("8") && recipient.matches("8\\d{10}"));
-
-        if (validNumber) {
+        if (isValidRecipient(recipient)) {
             System.out.println(
                     "[SMS] На номер " + recipient + " отправлено сообщение: " + message);
         } else {

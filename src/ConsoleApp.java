@@ -11,17 +11,14 @@ public class ConsoleApp {
       while (true) {
         System.out.println("\n1 — оформить подписку");
         System.out.println("2 — показать общую статистику");
-        System.out.println("3 — запустить демонстрацию из задания");
         System.out.println("0 — выход");
-        int choice = readChoice(input, "Ваш выбор: ", 0, 3);
+        int choice = readChoice(input, "Ваш выбор: ", 0, 2);
         if (choice == 0) {
           break;
         } else if (choice == 1) {
           createSubscription(input);
         } else if (choice == 2) {
           CloudManager.printGlobalStats();
-        } else {
-          CloudManager.runDemo();
         }
       }
     } catch (NoSuchElementException e) {
@@ -70,8 +67,18 @@ public class ConsoleApp {
         return;
       }
       int notification = readChoice(input, "Уведомление (1 — SMS, 2 — email): ", 1, 2);
-      String contact = readNonEmpty(input, notification == 1
-              ? "Телефон (+79991234567 или 89991234567): " : "Email: ");
+      String contact;
+      while (true) {
+        contact = readNonEmpty(input, notification == 1
+                ? "Телефон (+79991234567 или 89991234567): " : "Email: ");
+        boolean valid = notification == 1
+                ? SmsNotification.isValidRecipient(contact)
+                : EmailNotification.isValidRecipient(contact);
+        if (valid) {
+          break;
+        }
+        System.out.println("Некорректный контакт. Попробуйте ввести еще раз.");
+      }
       NotificationService service = notification == 1
               ? new SmsNotification() : new EmailNotification();
       new CloudManager(service).processPayment(storage, contact, finalPrice);
