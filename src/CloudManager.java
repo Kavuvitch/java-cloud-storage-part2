@@ -94,6 +94,10 @@ public class CloudManager {
   }
 
   public static void main(String[] args) {
+    ConsoleApp.run();
+  }
+
+  public static void runDemo() {
     System.out.println("Вариант 17. Облачное хранилище. Часть 2.");
     System.out.println("Расчет стоимости за один день.");
 
