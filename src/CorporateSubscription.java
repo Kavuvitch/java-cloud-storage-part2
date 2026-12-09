@@ -25,6 +25,11 @@ public class CorporateSubscription extends CloudStorage {
         return roundMoney(calculateTariffPrice() * activeLicensesCount);
     }
 
+    public double calculatePriceWithPromoCode(String promoCode) {
+        System.out.println("[ПРЕДУПРЕЖДЕНИЕ] Промокоды для корпоративной подписки не применяются.");
+        return calculateBillingPrice();
+    }
+
     public int getActiveLicensesCount() {
         return activeLicensesCount;
     }

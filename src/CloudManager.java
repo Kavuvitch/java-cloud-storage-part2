@@ -94,72 +94,10 @@ public class CloudManager {
   }
 
   public static void main(String[] args) {
-    ConsoleApp.run();
-  }
-
-  public static void runDemo() {
-    System.out.println("Вариант 17. Облачное хранилище. Часть 2.");
-    System.out.println("Расчет стоимости за один день.");
-
-    BackupOption backup =
-            new BackupOption("Резервное копирование", 10.0);
-
-    // Пользователь: уведомление по SMS.
-    CloudManager smsManager =
-            new CloudManager(new SmsNotification());
-
-    CloudStorage user =
-            new UserSubscription("Личные файлы", 100.0, "512 ГБ");
-
-    System.out.println("\n=== Обычный пользователь ===");
-
-    double userPrice = user.enableBackup(backup, 2);
-
-    smsManager.processPayment(user, "+79991234567", userPrice);
-
-    // Компания: уведомление по Email.
-    CloudManager emailManager =
-            new CloudManager(new EmailNotification());
-
-    CloudStorage company =
-            new CorporateSubscription("Архив компании", 100.0, "2 ТБ", 5);
-
-    System.out.println("\n=== Корпоративный клиент ===");
-
-    double companyPrice = company.enableBackup(backup, 3);
-
-    emailManager.processPayment(
-            company, "company@example.com", companyPrice);
-
-    // Проверки некорректных значений без проведения новых оплат.
-    System.out.println("\n=== Проверки входных данных ===");
-
-    CloudStorage invalidUser =
-            new UserSubscription("Проверка цены и тарифа", -50.0, "Неизвестный");
-
-    System.out.printf(
-            Locale.ROOT,
-            "Стоимость после исправления: %.2f руб.%n",
-            invalidUser.calculateBillingPrice());
-
-    CorporateSubscription invalidCompany =
-            new CorporateSubscription("Проверка лицензий", 100.0, "100 ГБ", 0);
-
-    System.out.println(
-            "Количество лицензий после исправления: "
-                    + invalidCompany.getActiveLicensesCount());
-
-    System.out.printf(
-            Locale.ROOT,
-            "Стоимость при неверной частоте бэкапа: %.2f руб.%n",
-            invalidCompany.enableBackup(backup, 0));
-
-    NotificationService emailService = new EmailNotification();
-    emailService.sendNotification("Проверка email", "wrong-email");
-
-    NotificationService smsService = new SmsNotification();
-    smsService.sendNotification("Проверка телефона", "12345");
-
-    printGlobalStats();
+    if (args.length > 0 && "--demo".equals(args[0])) {
+      ConsoleApp.runDemo();
+    } else {
+      ConsoleApp.run();
+    }
   }
 }
