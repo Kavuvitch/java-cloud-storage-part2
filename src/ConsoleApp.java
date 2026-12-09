@@ -5,7 +5,7 @@ import java.util.Scanner;
 /** Консольное меню для оформления подписок. */
 public class ConsoleApp {
   private static final double BASE_PRICE = 100.0;
-  private static final double BACKUP_PRICE = 10.0;
+  private static final double BACKUP_PRICE = 40.0;
 
   public static void run() {
     Scanner input = new Scanner(System.in);
@@ -33,21 +33,19 @@ public class ConsoleApp {
     int type = readChoice(input, "Тип подписки (1 — личная, 2 — корпоративная): ", 1, 2);
     String name = readNonEmpty(input, "Название хранилища: ");
     System.out.println("Тарифы за день (для компании — цена за одну лицензию):");
-    System.out.printf(Locale.ROOT, "1 — 100 ГБ: %.2f руб., с одним копированием: %.2f руб.%n",
-            BASE_PRICE, BASE_PRICE + BACKUP_PRICE);
-    System.out.printf(Locale.ROOT, "2 — 512 ГБ: %.2f руб., с одним копированием: %.2f руб.%n",
-            BASE_PRICE * 2, BASE_PRICE * 2 + BACKUP_PRICE);
-    System.out.printf(Locale.ROOT, "3 — 2 ТБ: %.2f руб., с одним копированием: %.2f руб.%n",
-            BASE_PRICE * 4, BASE_PRICE * 4 + BACKUP_PRICE);
-    System.out.printf(Locale.ROOT, "Каждое копирование стоит %.2f руб. за день.%n", BACKUP_PRICE);
+    System.out.printf(Locale.ROOT, "1 — 100 ГБ: %.2f руб.%n", BASE_PRICE);
+    System.out.printf(Locale.ROOT, "2 — 512 ГБ: %.2f руб.%n", BASE_PRICE * 2);
+    System.out.printf(Locale.ROOT, "3 — 1 ТБ: %.2f руб.%n", BASE_PRICE * 3);
+    System.out.printf(Locale.ROOT, "4 — 2 ТБ: %.2f руб.%n", BASE_PRICE * 4);
     if (type == 2) {
       System.out.println("Для компании цена тарифа умножается на число лицензий."
               + " Стоимость копирования добавляется один раз к подписке.");
     }
-    int tariffChoice = readChoice(input, "Выберите тариф: ", 1, 3);
+    int tariffChoice = readChoice(input, "Выберите тариф: ", 1, 4);
     String tariff = switch (tariffChoice) {
       case 1 -> "100 ГБ";
       case 2 -> "512 ГБ";
+      case 3 -> "1 ТБ";
       default -> "2 ТБ";
     };
 
@@ -62,7 +60,10 @@ public class ConsoleApp {
     try {
       double subscriptionPrice = storage.calculateBillingPrice();
       double finalPrice = subscriptionPrice;
-      int backupChoice = readChoice(input, "Подключить резервное копирование (1 — да, 2 — нет): ", 1, 2);
+      String backupPrompt = String.format(Locale.ROOT,
+              "Подключить резервное копирование (%.2f руб. за копирование, 1 — да, 2 — нет): ",
+              BACKUP_PRICE);
+      int backupChoice = readChoice(input, backupPrompt, 1, 2);
       if (backupChoice == 1) {
         int frequency = readPositiveInt(input, "Количество копирований в день: ");
         BackupOption backup = new BackupOption("Резервное копирование", BACKUP_PRICE);

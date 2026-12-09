@@ -45,6 +45,7 @@ public abstract class CloudStorage {
     int multiplier = switch (tariff) {
       case "100 ГБ" -> 1;
       case "512 ГБ" -> 2;
+      case "1 ТБ" -> 3;
       case "2 ТБ" -> 4;
       default -> {
         System.out.println(
