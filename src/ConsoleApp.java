@@ -4,6 +4,9 @@ import java.util.Scanner;
 
 /** Консольное меню для оформления подписок. */
 public class ConsoleApp {
+  private static final double BASE_PRICE = 100.0;
+  private static final double BACKUP_PRICE = 10.0;
+
   public static void run() {
     Scanner input = new Scanner(System.in);
     System.out.println("Облачное хранилище. Расчет за один день.");
@@ -29,8 +32,19 @@ public class ConsoleApp {
   private static void createSubscription(Scanner input) {
     int type = readChoice(input, "Тип подписки (1 — личная, 2 — корпоративная): ", 1, 2);
     String name = readNonEmpty(input, "Название хранилища: ");
-    double basePrice = readPrice(input, "Базовая цена в рублях: ", false);
-    int tariffChoice = readChoice(input, "Тариф (1 — 100 ГБ, 2 — 512 ГБ, 3 — 2 ТБ): ", 1, 3);
+    System.out.println("Тарифы за день (для компании — цена за одну лицензию):");
+    System.out.printf(Locale.ROOT, "1 — 100 ГБ: %.2f руб., с одним копированием: %.2f руб.%n",
+            BASE_PRICE, BASE_PRICE + BACKUP_PRICE);
+    System.out.printf(Locale.ROOT, "2 — 512 ГБ: %.2f руб., с одним копированием: %.2f руб.%n",
+            BASE_PRICE * 2, BASE_PRICE * 2 + BACKUP_PRICE);
+    System.out.printf(Locale.ROOT, "3 — 2 ТБ: %.2f руб., с одним копированием: %.2f руб.%n",
+            BASE_PRICE * 4, BASE_PRICE * 4 + BACKUP_PRICE);
+    System.out.printf(Locale.ROOT, "Каждое копирование стоит %.2f руб. за день.%n", BACKUP_PRICE);
+    if (type == 2) {
+      System.out.println("Для компании цена тарифа умножается на число лицензий."
+              + " Стоимость копирования добавляется один раз к подписке.");
+    }
+    int tariffChoice = readChoice(input, "Выберите тариф: ", 1, 3);
     String tariff = switch (tariffChoice) {
       case 1 -> "100 ГБ";
       case 2 -> "512 ГБ";
@@ -39,20 +53,19 @@ public class ConsoleApp {
 
     CloudStorage storage;
     if (type == 1) {
-      storage = new UserSubscription(name, basePrice, tariff);
+      storage = new UserSubscription(name, BASE_PRICE, tariff);
     } else {
       int licenses = readPositiveInt(input, "Количество лицензий: ");
-      storage = new CorporateSubscription(name, basePrice, tariff, licenses);
+      storage = new CorporateSubscription(name, BASE_PRICE, tariff, licenses);
     }
 
     try {
       double subscriptionPrice = storage.calculateBillingPrice();
       double finalPrice = subscriptionPrice;
-      int backupChoice = readChoice(input, "Резервное копирование (1 — да, 2 — нет): ", 1, 2);
+      int backupChoice = readChoice(input, "Подключить резервное копирование (1 — да, 2 — нет): ", 1, 2);
       if (backupChoice == 1) {
-        double backupPrice = readPrice(input, "Цена одного копирования в рублях: ", true);
         int frequency = readPositiveInt(input, "Количество копирований в день: ");
-        BackupOption backup = new BackupOption("Резервное копирование", backupPrice);
+        BackupOption backup = new BackupOption("Резервное копирование", BACKUP_PRICE);
         finalPrice = storage.enableBackup(backup, frequency);
         System.out.printf(Locale.ROOT, "Подписка: %.2f руб. + копирование: %.2f × %d%n",
                 subscriptionPrice, backup.getPrice(), frequency);
@@ -118,20 +131,4 @@ public class ConsoleApp {
     return readChoice(input, prompt, 1, Integer.MAX_VALUE);
   }
 
-  private static double readPrice(Scanner input, String prompt, boolean allowZero) {
-    while (true) {
-      String value = readNonEmpty(input, prompt).replace(',', '.');
-      try {
-        double price = Double.parseDouble(value);
-        if (Double.isFinite(price) && (allowZero ? price >= 0 : price > 0)) {
-          return price;
-        }
-      } catch (NumberFormatException e) {
-        // Повторяем ввод, если введено не число.
-      }
-      System.out.println(allowZero
-              ? "Введите конечное неотрицательное число."
-              : "Введите конечное число больше нуля.");
-    }
-  }
 }
